@@ -51,3 +51,137 @@ Componentes: routes/products.js, model/products.js, vistas EJS.
 Responsabilidad: Registro transversal de eventos. Utiliza morgan y log4js para capturar la actividad del tráfico y errores críticos del sistema para auditoría forense.
 
 ### 3. Backlog Recovery: Historias de Usuario ###
+---
+
+## 3. Backlog Recovery: Historias de Usuario
+
+A partir del análisis estático del código fuente, revisión de rutas, modelos, vistas EJS y configuración de base de datos, se identificaron las siguientes capacidades funcionales actualmente soportadas por el sistema.
+
+Las siguientes historias representan **comportamiento existente**, no funcionalidades nuevas.
+
+---
+
+### Contexto: Identity & Access (Autenticación)
+
+### HU-01 – Iniciar sesión
+**Como** usuario registrado  
+**Quiero** autenticarme con usuario y contraseña  
+**Para** acceder a las funcionalidades protegidas del sistema  
+
+**Criterios de aceptación**
+- POST `/login/auth`
+- Validación contra tabla `users`
+- Se crea sesión activa
+- Redirección a la página principal
+- Mensaje de error si las credenciales son inválidas
+
+---
+
+### HU-02 – Cerrar sesión
+**Como** usuario autenticado  
+**Quiero** cerrar sesión  
+**Para** proteger mi información y finalizar mi acceso  
+
+**Criterios de aceptación**
+- GET `/logout`
+- La sesión se destruye
+- Redirección a login
+
+---
+
+### HU-03 – Proteger rutas privadas
+**Como** sistema  
+**Quiero** validar que el usuario tenga sesión activa  
+**Para** evitar accesos no autorizados  
+
+**Criterios de aceptación**
+- Middleware verifica `session.logged`
+- Si no está autenticado → redirige a login
+
+---
+
+##  Contexto: Catálogo & Comercio
+
+### HU-04 – Visualizar catálogo de productos
+**Como** usuario  
+**Quiero** ver la lista de productos disponibles  
+**Para** explorar las opciones de compra  
+
+---
+
+### HU-05 – Ver detalle de producto
+**Como** usuario  
+**Quiero** consultar información detallada de un producto  
+**Para** tomar decisiones de compra  
+
+---
+
+### HU-06 – Buscar productos
+**Como** usuario  
+**Quiero** buscar productos por nombre o palabra clave  
+**Para** encontrarlos rápidamente  
+
+---
+
+### HU-07 – Comprar producto
+**Como** usuario autenticado  
+**Quiero** registrar la compra de un producto  
+**Para** adquirirlo dentro del sistema  
+
+**Criterios de aceptación**
+- Se inserta registro en órdenes/ventas
+- Se persiste en base de datos
+- Se confirma operación al usuario
+
+---
+
+### HU-08 – Ver historial de compras
+**Como** usuario  
+**Quiero** visualizar mis compras anteriores  
+**Para** llevar control de mis transacciones  
+
+---
+
+##  Contexto: Persistencia y Datos
+
+### HU-09 – Inicializar base de datos
+**Como** sistema  
+**Quiero** crear y poblar tablas automáticamente  
+**Para** permitir el funcionamiento inicial del sistema  
+
+---
+
+### HU-10 – Persistir información
+**Como** sistema  
+**Quiero** almacenar usuarios, productos y compras  
+**Para** mantener la integridad del negocio  
+
+---
+
+##  Contexto: Observabilidad
+
+### HU-11 – Registrar actividad del sistema
+**Como** administrador  
+**Quiero** registrar eventos y tráfico HTTP  
+**Para** poder auditar errores y comportamientos sospechosos  
+
+**Criterios de aceptación**
+- Uso de morgan/log4js
+- Registro de requests
+- Registro de errores
+
+---
+
+## Hallazgos Técnicos (Deuda Técnica Detectada)
+
+Durante la ingeniería inversa se detectaron riesgos que pueden convertirse en backlog futuro:
+
+- Contraseñas almacenadas en texto plano
+- Posible SQL Injection (queries directas)
+- Sin paginación en listados
+- Validaciones de entrada débiles
+- Inicialización manual de BD sin migraciones
+- Manejo de errores frágil
+- Dependencia fuerte a sesiones en memoria
+
+Estas observaciones sugieren oportunidades de mejora para siguientes iteraciones.
