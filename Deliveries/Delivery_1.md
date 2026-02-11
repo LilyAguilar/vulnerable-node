@@ -29,30 +29,7 @@ La barrera de entrada es alta debido a la fragilidad de la infraestructura. La f
 Mediante el análisis estático del código y el uso de modelos de lenguaje, hemos aplicado Domain-Driven Design (DDD) para identificar los contextos delimitados (Bounded Contexts) de la aplicación.
 
 ### 2.1 Mapa de Contextos (MermaidJS)
-Fragmento de código
-```
-graph TD
-    subgraph "Identity & Access Context"
-        AuthService[Auth Service]
-        SessionManager[Session Manager]
-    end
 
-    subgraph "Catalog & Commerce Context"
-        ProductCatalog[Product Catalog]
-        Inventory[Inventory Management]
-        OrderService[Order/Purchase Service]
-    end
-
-    subgraph "Observability Context"
-        TrafficLogger[Traffic Logger]
-        SystemAudit[System Audit Log]
-    end
-
-    AuthService -->|Validates| ProductCatalog
-    OrderService -->|Persists| Inventory
-    ProductCatalog -->|Triggers| TrafficLogger
-    AuthService -->|Audit Events| SystemAudit
-```
 <img width="888" height="392" alt="image" src="https://github.com/user-attachments/assets/5c60410f-a28f-4e65-8dda-2466a5fad714" />
 
 
