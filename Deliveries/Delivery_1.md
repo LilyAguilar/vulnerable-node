@@ -53,8 +53,6 @@ Responsabilidad: Registro transversal de eventos. Utiliza morgan y log4js para c
 ### 3. Backlog Recovery: Historias de Usuario ###
 ---
 
-## 3. Backlog Recovery: Historias de Usuario
-
 A partir del análisis estático del código fuente, revisión de rutas, modelos, vistas EJS y configuración de base de datos, se identificaron las siguientes capacidades funcionales actualmente soportadas por el sistema.
 
 Las siguientes historias representan **comportamiento existente**, no funcionalidades nuevas.
