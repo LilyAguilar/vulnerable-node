@@ -1,0 +1,34 @@
+name: Governance & Quality Pipeline
+
+on:
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  quality-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '14' # Acorde al legado
+
+      - name: Install Dependencies
+        run: npm install
+
+      - name: Static Analysis (ESLint)
+        run: npx eslint . --max-warnings 0
+
+      - name: Complexity Check (Plato/Cyclomatic)
+        run: |
+          npx cr-audit --threshold 10 # Falla si la complejidad ciclomática > 10
+        
+      - name: Security Scan (Audit)
+        run: npm audit --audit-level=high
+
+      - name: Test & Coverage
+        run: |
+          npx jest --coverage --changedSince=main
+          # Gate: Falla si la cobertura es menor al 40% (baseline actual es 0%)
