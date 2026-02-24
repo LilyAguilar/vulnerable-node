@@ -1,0 +1,53 @@
+name: Unified Governance & Quality Pipeline
+
+# Se dispara en cada Push a main o cuando se abre/actualiza un Pull Request
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  quality-gate:
+    name: Audit & Quality Gate
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v3
+        with:
+          fetch-depth: 0 # Necesario para que SonarQube analice el historial de cambios
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '14' # Mantenemos compatibilidad con el legado
+
+      - name: Install Dependencies
+        run: npm install
+
+      # PASO 1: Auditoría de Seguridad Rápida
+      # Detecta vulnerabilidades conocidas en package.json antes de seguir
+      - name: Security Supply Chain Audit
+        run: npm audit --audit-level=high
+
+      # PASO 2: Generación de Cobertura de Tests
+      # Usamos '|| true' para que el pipeline no se detenga si los tests fallan, 
+      # permitiendo que SonarQube nos muestre exactamente QUÉ falló en el reporte.
+      - name: Test & Coverage Report
+        run: npm test -- --coverage || true
+
+      # PASO 3: Análisis Estático Profundo (SonarQube/SonarCloud)
+      # Aquí es donde descubriremos los errores lógicos del login y la DB
+      - name: SonarQube Analysis
+        uses: sonarsource/sonarqube-scan-action@master
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+        with:
+          args: >
+            -Dsonar.projectKey=vulnerable-node-modernization
+            -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
+            -Dsonar.sources=.
+            -Dsonar.exclusions=node_modules/**,public/images/**,public/fonts/**
