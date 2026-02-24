@@ -4,7 +4,9 @@
  * Module dependencies.
  */
 
-var app = require('../app');
+var appModule = require('../app');
+var app = appModule.app;
+var initPromise = appModule.initPromise;
 var debug = require('debug')('vulnerable-node-source:server');
 var http = require('http');
 
@@ -22,12 +24,17 @@ app.set('port', port);
 var server = http.createServer(app);
 
 /**
- * Listen on provided port, on all network interfaces.
+ * Wait for database initialization, then listen on provided port.
  */
 
-server.listen(port);
-server.on('error', onError);
-server.on('listening', onListening);
+initPromise.then(() => {
+  server.listen(port);
+  server.on('error', onError);
+  server.on('listening', onListening);
+}).catch((err) => {
+  console.error("Failed to start server due to database initialization failure:", err);
+  process.exit(1);
+});
 
 /**
  * Normalize a port into a number, string, or false.

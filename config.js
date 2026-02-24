@@ -25,7 +25,7 @@ var config_docker = {
 // Select correct config
 var config = null;
 
-switch (process.env.STAGE){
+switch (process.env.STAGE) {
     case "DOCKER":
         config = config_docker;
         break;
@@ -39,7 +39,7 @@ switch (process.env.STAGE){
         break;
 
     default:
-        config = config_devel;
+        config = config_docker;
 }
 
 // Build connection string

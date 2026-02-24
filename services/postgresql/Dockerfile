@@ -1,4 +1,4 @@
-FROM postgres:15.1-bullseye
+FROM postgres:11
 
 MAINTAINER "Daniel Garcia aka (cr0hn)" <cr0hn@cr0hn.com>
 
